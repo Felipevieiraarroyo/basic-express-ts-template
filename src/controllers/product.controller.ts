@@ -7,7 +7,23 @@ export async function getMenu(req: Request, res: Response) {
   /*#swagger.tags = ['Products']
     #swagger.summary = 'Retorna todos os produtos do menu' */
   try {
-    const products = await ProductModel.getAllProducts();
+    const { maxPrice, page, limit } = req.query;
+
+    const maxPriceNumber =
+      maxPrice !== undefined ? Number(maxPrice) : undefined;
+
+    const pageNumber =
+      page !== undefined ? Number(page) : 1;
+
+    const limitNumber =
+      limit !== undefined ? Number(limit) : 10;
+
+    const products = await ProductModel.getAllProducts(
+      maxPriceNumber,
+      pageNumber,
+      limitNumber
+    );
+
     res.json(products);
   } catch (error) {
     res.status(500).json({ error: 'Erro interno do servidor' });
