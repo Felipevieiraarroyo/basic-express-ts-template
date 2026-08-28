@@ -39,12 +39,26 @@ export async function getProduct(req: Request, res: Response) {
 export async function createProduct(req: Request, res: Response) {
   /*#swagger.tags = ['Products']
     #swagger.summary = 'Crea un nuevo producto' */
+
   try {
-    const { name, description, price } = req.body;
-    const newProduct = await ProductModel.insertProduct(name, description, price);
+    console.log("CHEGOU NO CREATE PRODUCT");
+    console.log("BODY:", req.body);
+
+    const { nombre, cantidad, precio } = req.body;
+
+    const newProduct = await ProductModel.insertProduct(
+      nombre,
+      cantidad,
+      precio
+    );
+
     res.status(201).json(newProduct);
   } catch (error) {
-    res.status(500).json({ error: 'Erro interno do servidor' });
+    console.error("Erro ao criar produto:", error);
+
+    res.status(500).json({
+      error: "Erro interno do servidor"
+    });
   }
 }
 
@@ -52,20 +66,38 @@ export async function createProduct(req: Request, res: Response) {
 export async function updateProduct(req: Request, res: Response) {
   /*#swagger.tags = ['Products']
     #swagger.summary = 'Actualiza un producto existente' */
+
   try {
     const { id } = req.params;
-    if (!id || typeof id !== 'string') {
-  return res.status(400).json({ error: 'ID inválido ou não fornecido' });
-}
-    const { name, description, price } = req.body;
-    const updatedProduct = await ProductModel.updateProduct(id, name, description, price);
-    
-    if (!updatedProduct) {
-      return res.status(404).json({ error: 'Producto no encontrado' });
+
+    if (!id || typeof id !== "string") {
+      return res.status(400).json({
+        error: "ID inválido ou não fornecido"
+      });
     }
-    
+
+    const { nombre, cantidad, precio } = req.body;
+
+    const updatedProduct = await ProductModel.updateProduct(
+      id,
+      nombre,
+      cantidad,
+      precio
+    );
+
+    if (!updatedProduct) {
+      return res.status(404).json({
+        error: "Producto no encontrado"
+      });
+    }
+
     res.json(updatedProduct);
+
   } catch (error) {
-    res.status(500).json({ error: 'Erro interno do servidor' });
+    console.error("Erro ao atualizar produto:", error);
+
+    res.status(500).json({
+      error: "Erro interno do servidor"
+    });
   }
 }
